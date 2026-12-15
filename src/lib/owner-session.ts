@@ -1,4 +1,4 @@
-import { accessFor } from "@/lib/access";
+import { accessFromEnrollment, enrollmentColumns, type Enrollment } from "@/lib/access";
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -18,17 +18,19 @@ interface Owner extends RowDataPacket {
   email: string;
 }
 
-export async function requireOwner() {
+async function readOwner(editing: boolean): Promise<Owner> {
   const cookieStore = await cookies();
   const token = cookieStore.get(sessionCookie)?.value;
 
   if (!token || !/^[a-f0-9]{64}$/.test(token)) redirect("/owner/login");
 
-  const [owners] = await db.execute<Owner[]>(
+  const [owners] = await db.query<(Owner & Enrollment)[]>(
     `SELECT o.id AS owner_id, o.restaurant_id, o.email, r.name AS restaurant_name
+       ${editing ? ", " + enrollmentColumns : ""}
      FROM owner_sessions AS s
      JOIN restaurant_owners AS o ON o.id = s.owner_id
      JOIN restaurants AS r ON r.id = o.restaurant_id
+     ${editing ? "LEFT JOIN restaurant_access a ON a.restaurant_id = r.id" : ""}
      WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP()
      LIMIT 1`,
     [hashToken(token)],
@@ -36,14 +38,19 @@ export async function requireOwner() {
 
   if (!owners.length) redirect("/owner/login");
 
-  return owners[0];
+  const owner = owners[0];
+  if (editing && !accessFromEnrollment(owner.activation ? owner : undefined).editable) {
+    redirect("/owner/subscription");
+  }
+  return owner;
 }
 
-export async function requireEditor() {
-  const owner = await requireOwner();
-  const access = await accessFor(owner.restaurant_id);
-  if (!access.editable) redirect("/owner/subscription");
-  return owner;
+export function requireOwner() {
+  return readOwner(false);
+}
+
+export function requireEditor() {
+  return readOwner(true);
 }
 
 export type StaffRole = "kitchen" | "waiter" | "cashier";

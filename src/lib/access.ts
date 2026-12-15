@@ -6,7 +6,7 @@ export const checkoutLock = process.env.DB_HOST?.endsWith(".tidbcloud.com") ? "F
 
 export const plans = { monthly: 499, yearly: 4990 } as const;
 
-interface Enrollment extends RowDataPacket {
+export interface Enrollment extends RowDataPacket {
   activation: "pending" | "active" | "suspended";
   pilot: number;
   published: number | null;
@@ -22,15 +22,20 @@ export function accessDate(seconds: number) {
   }).format(seconds * 1000);
 }
 
-export async function accessFor(id: number, transaction?: PoolConnection) {
-  const [rows] = await (transaction ?? db).execute<Enrollment[]>(
-    `SELECT activation, pilot, cancelled_at IS NOT NULL AS cancelled,
+export const enrollmentColumns = `activation, pilot, cancelled_at IS NOT NULL AS cancelled,
        TIMESTAMPDIFF(SECOND,'1970-01-01',published_at) AS published,
        TIMESTAMPDIFF(SECOND,'1970-01-01',paid_until) AS paid,
-       UNIX_TIMESTAMP() AS clock
+       UNIX_TIMESTAMP() AS clock`;
+
+export async function accessFor(id: number, transaction?: PoolConnection) {
+  const [rows] = await (transaction ?? db).execute<Enrollment[]>(
+    `SELECT ${enrollmentColumns}
      FROM restaurant_access WHERE restaurant_id = ? ${transaction ? checkoutLock : ""}`, [id],
   );
-  const row = rows[0];
+  return accessFromEnrollment(rows[0]);
+}
+
+export function accessFromEnrollment(row?: Enrollment) {
   const activation = row?.activation ?? "active";
   const pilot = !row || !!row.pilot;
   const published = row?.published ?? 0;

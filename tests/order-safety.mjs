@@ -62,6 +62,7 @@ async function check(db) {
     }) },
     "@/app/DishSearch": {},
     "./DishPhotoForm": {},
+    "./DishSubmit": {},
   };
   function load(file, expose = "") {
     const source = fs.readFileSync("src/" + file, "utf8") + "\n" + expose;
@@ -129,6 +130,12 @@ async function check(db) {
     return { cookie, token, id, restaurant, email };
   }
   const a = await register("alpha");
+  const coffee = form({name:"Coffee",category:"Bevarages",price:"40",diet:"veg",restore:"",variants:"",extras:""});
+  await assert.rejects(menu.saveDish(null,coffee), /added/);
+  const [[savedCoffee]] = await db.execute("SELECT id,price,diet FROM menu_items WHERE restaurant_id=? AND name='Coffee'", [a.restaurant]);
+  assert.equal(savedCoffee.price, "40.00");
+  assert.equal(savedCoffee.diet, "veg");
+  await assert.rejects(menu.removeDishData(savedCoffee.id,form({intent:"delete",confirm:"yes"})), /deleted/);
   const b = await register("beta");
   const remove = form({ intent: "delete", confirm: "yes" });
   const edit = form({ name: "New", category: "Other", price: "30" });

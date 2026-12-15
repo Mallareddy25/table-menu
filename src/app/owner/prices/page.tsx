@@ -7,6 +7,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { db } from "@/lib/db";
 import { requireEditor } from "@/lib/owner-session";
+import DishSubmit from "./DishSubmit";
 import DishPhotoForm from "./DishPhotoForm";
 
 interface Dish extends RowDataPacket {
@@ -231,7 +232,7 @@ function DishForm({ dish }: { dish?: Dish }) {
       <label>Mark sold out until (IST, optional)
         <input type="datetime-local" name="restore" style={fieldStyle} defaultValue={dish?.restore??""}/>
       </label>
-      <button type="submit" style={buttonStyle}>{dish ? "Save changes" : "Add to menu"}</button>
+      <DishSubmit editing={!!dish} style={buttonStyle} />
     </form>
   );
 }
