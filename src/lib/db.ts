@@ -12,7 +12,10 @@ export const db =
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    connectionLimit: 5,
+    ssl: process.env.DB_SSL === "true" || process.env.NETLIFY === "true"
+      ? { rejectUnauthorized: true, verifyIdentity: true }
+      : undefined,
+    connectionLimit: process.env.NETLIFY === "true" ? 2 : 5,
   });
 
 if (process.env.NODE_ENV !== "production") {

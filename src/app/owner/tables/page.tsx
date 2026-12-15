@@ -57,7 +57,7 @@ async function createTable(form: FormData) {
 async function TableManager({ searchParams }: PageProps) {
   const owner = await requireEditor();
   const { status } = await searchParams;
-  const baseUrl = process.env.MENU_BASE_URL;
+  const baseUrl = process.env.MENU_BASE_URL || process.env.URL;
 
   if (!baseUrl) {
     return <p>Add MENU_BASE_URL to .env.local and save the file.</p>;
