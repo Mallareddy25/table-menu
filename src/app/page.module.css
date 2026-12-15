@@ -1,0 +1,40 @@
+.page {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 24px;
+  background: #fbf8f1;
+  color: #213e32;
+}
+
+.intro {
+  display: grid;
+  gap: 22px;
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+.intro h1 {
+  font: 500 clamp(40px, 8vw, 68px)/1.1 Georgia, serif;
+}
+
+.ctas {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ctas a {
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.primary {
+  background: #214c3e;
+  color: #fffdf8;
+}
+
+.secondary {
+  border: 1px solid #96a698;
+}

@@ -1,0 +1,22 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid #d7dccc;
+  padding-top: 16px;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
+.controls summary { cursor: pointer; color: #903828; }
+.controls button {
+  font: inherit;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: #214c3e;
+  color: #fffdf8;
+  padding: 10px 16px;
+  cursor: pointer;
+}

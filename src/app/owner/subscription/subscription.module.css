@@ -1,0 +1,173 @@
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.hero > div {
+  min-width: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border-radius: 24px;
+  background: #e2efdd;
+  color: #214c3e;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #347257;
+  border-radius: 50%;
+}
+
+.summary {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  border-top: 1px solid #ffffff40;
+  padding-top: 18px;
+  line-height: 1.5;
+}
+
+.summary strong {
+  font-size: 20px;
+}
+
+.plan, .terms {
+  display: grid;
+  border: 1px solid #d7dccc;
+  border-radius: 16px;
+  background: #fffdf8;
+  line-height: 1.55;
+  color: #485d50;
+}
+
+.plan {
+  grid-template-columns: 1.2fr 1fr;
+  margin-top: 20px;
+  gap: 28px;
+  padding: clamp(20px, 4vw, 36px);
+  align-items: center;
+}
+
+.eyebrow {
+  color: #81582c;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+
+.overview h2 {
+  font: 500 clamp(32px, 5vw, 44px)/1.15 Georgia, serif;
+  margin: 8px 0 12px;
+  color: #214c3e;
+}
+
+.overview ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+  list-style: none;
+}
+
+.overview li {
+  display: flex;
+  gap: 10px;
+}
+
+.overview li::before {
+  content: "✓";
+  color: #276448;
+  font-weight: 700;
+}
+
+.prices {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.price {
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid #d7dccc;
+}
+
+.price + .price {
+  background: #edf3e8;
+  border-color: #98b5a2;
+}
+
+.price strong {
+  font: 500 36px/1.4 Georgia, serif;
+  color: #214c3e;
+}
+
+.price span {
+  color: #215637;
+  font-weight: 600;
+}
+
+.terms {
+  grid-template-columns: repeat(3, 1fr);
+  padding: 22px;
+  gap: 24px;
+  font-size: 15px;
+}
+
+.terms dt {
+  color: #213e32;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 700px) {
+  .plan, .terms {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.action {
+  display: grid;
+  gap: 12px;
+  max-width: 520px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.action button, .action select, .action input:not([type="checkbox"]) {
+  font: inherit;
+  border: 1px solid #96a698;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: #213e32;
+  padding: 12px;
+  min-width: 0;
+}
+
+.action button {
+  cursor: pointer;
+  font-weight: 600;
+  color: white;
+  background: #214c3e;
+}
+
+.cancel { margin-top: 18px; color: #903828; }
+.cancel summary { cursor: pointer; }
+.cancel button { background: #903828; }
+
+.action + p, .plan, .hero, .summary { overflow-wrap: anywhere; }

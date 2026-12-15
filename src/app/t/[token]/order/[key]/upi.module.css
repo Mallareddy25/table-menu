@@ -1,0 +1,19 @@
+.dialog {
+  margin: auto;
+  width: min(92vw, 400px);
+  max-height: 90dvh;
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  color: #213e32;
+  background: #fffdf8;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.dialog::backdrop { background: #10261e99; }
+.dialog header, .dialog img { margin-bottom: 12px; }
+.dialog img { display: block; width: min(100%, 300px); height: auto; margin: 12px auto; }
+.dialog a { text-decoration: underline; font-weight: 600; }
+.dialog p { margin-top: 8px; }

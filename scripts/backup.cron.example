@@ -1,0 +1,2 @@
+# Disabled example. Replace the path before removing the leading comment.
+# 0 2 * * * PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin /bin/bash "/absolute/path/to/table-menu/scripts/backup.sh"
