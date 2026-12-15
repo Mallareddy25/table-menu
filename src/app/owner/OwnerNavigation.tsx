@@ -70,6 +70,10 @@ export default function OwnerNavigation() {
                 {page.label}
               </Link>
             ))}
+            <a href="/owner-guide.html" target="_blank" rel="noopener noreferrer"
+              onClick={() => drawer.current?.close()}>
+              Owner guide &amp; PDF ↗
+            </a>
           </nav>
         </div>
       </dialog>
