@@ -87,6 +87,7 @@ async function TableManager({ searchParams }: PageProps) {
     <TablesPanel
       name={owner.restaurant_name}
       cards={cards}
+      access={owner.access}
       status={status}
       createTable={createTable}
     />

@@ -1,3 +1,4 @@
+import MenuVisibility from "../MenuVisibility";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./tables.module.css";
@@ -11,12 +12,13 @@ type Card = {
 type Props = {
   name: string;
   cards: Card[];
+  access: React.ComponentProps<typeof MenuVisibility>["access"];
   status?: string;
   createTable: (form: FormData) => Promise<void>;
 };
 
 const notices: Record<string, string> = {
-  created: "Table created. Your QR code is ready below.",
+  created: "Table created. Your QR code is below.",
   exists: "This table already has a QR code. You can download it below.",
   invalid: "Enter a whole table number from 1 to 65535.",
 };
@@ -24,6 +26,7 @@ const notices: Record<string, string> = {
 export default function TablesPanel({
   name,
   cards,
+  access,
   status,
   createTable,
 }: Props) {
@@ -50,6 +53,7 @@ export default function TablesPanel({
 
       <div className={styles.content}>
         <h1 className={styles.title}>Table QR codes</h1>
+        <MenuVisibility access={access} />
 
         <form className={styles.toolbar} action={createTable}>
           <label htmlFor="new-table-number">Table number</label>

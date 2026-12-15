@@ -1,3 +1,4 @@
+import MenuVisibility from "../MenuVisibility";
 import { parseOptions, type Choices, money } from "@/lib/pricing";
 import DishSearch from "@/app/DishSearch";
 import { Suspense, type CSSProperties } from "react";
@@ -261,6 +262,7 @@ async function PriceEditor({ searchParams }: PageProps) {
 
       <section className="menu-section">
         <h2>Manage menu</h2>
+        <MenuVisibility access={owner.access} />
 
         {message && (
           <p role="status" style={{ gridColumn: "1 / -1" }}>

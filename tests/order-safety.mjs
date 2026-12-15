@@ -63,6 +63,7 @@ async function check(db) {
     "@/app/DishSearch": {},
     "./DishPhotoForm": {},
     "./DishSubmit": {},
+    "../MenuVisibility": {},
   };
   function load(file, expose = "") {
     const source = fs.readFileSync("src/" + file, "utf8") + "\n" + expose;
