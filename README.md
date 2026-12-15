@@ -39,3 +39,9 @@ docker compose --env-file .env.docker -f compose.yaml -f docker/server.yaml up -
 ```
 
 Caddy handles HTTPS. The server overlay excludes the local inbox. Register a verified owner, then run the Docker admin command above on the server and repeat the server compose command to load the credentials. Test HTTPS, email and backups before opening ordering. Use the backup guide with the Docker database as the source. A volume alone is not a backup. The server setup is separate from the Netlify deployment.
+
+## TiDB Cloud on Netlify
+
+Use a MySQL-compatible TiDB instance. Keep setup credentials in a private, Git-ignored .env.tidb file with DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and DB_NAME. Run `node scripts/check-tidb.mjs` for a read-only table inventory. A fresh database uses schema.sql and the numbered migrations in filename order. Never replay migrations against a populated database.
+
+Use a separate SQL user with SELECT, INSERT, UPDATE and DELETE on table_menu only for Netlify production. Configure its DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, DB_SSL=true and the public HTTPS MENU_BASE_URL. Configure fresh SMTP credentials and the administrator settings separately. Keep Docker test mail disabled. Deploy from a clean Git checkout and prefer a Linux build on Netlify (`netlify deploy --remote --prod`) so native dependencies match the server. Verify a database-backed login action after each deployment.
