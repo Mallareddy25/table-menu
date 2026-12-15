@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import type { ResultSetHeader } from "mysql2";
 import { db } from "@/lib/db";
-import { accessFor } from "@/lib/access";
 import { requireService } from "@/lib/owner-session";
 import { steps, type ActiveStatus } from "./workflow";
 
@@ -19,7 +18,7 @@ export async function updateOrder(
   form: FormData,
 ) {
   const owner = await requireService();
-  if ((await accessFor(owner.restaurant_id)).activation === "suspended") return "Restaurant suspended.";
+  if (owner.access.activation === "suspended") return "Restaurant suspended.";
   const intent = form.get("intent");
   if (
     !validId(id) ||
@@ -50,7 +49,7 @@ export async function updateOrder(
 
 export async function markPaid(id: string, _previous: string, form: FormData) {
   const owner = await requireService();
-  if ((await accessFor(owner.restaurant_id)).activation === "suspended") return "Restaurant suspended.";
+  if (owner.access.activation === "suspended") return "Restaurant suspended.";
   if (owner.role !== "owner" && owner.role !== "cashier") return "Cashier access required.";
   const method = form.get("method");
   if (!validId(id) || typeof method !== "string" ||

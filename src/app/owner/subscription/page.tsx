@@ -1,6 +1,6 @@
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
-import { accessFor, accessDate, plans } from "@/lib/access";
+import { accessDate, plans } from "@/lib/access";
 import { changeSubscription } from "./actions";
 import { VerifyOwner } from "../EmailCode";
 import { Suspense } from "react";
@@ -29,7 +29,7 @@ const rupees = new Intl.NumberFormat("en-IN", {
 async function Subscription({ searchParams }: Props) {
   const owner = await requireOwner();
   const { notice } = await searchParams;
-  const access = await accessFor(owner.restaurant_id);
+  const access = owner.access;
   const [verified] = await db.execute<RowDataPacket[]>(
     "SELECT 1 FROM verified_owners WHERE owner_id=?", [owner.owner_id],
   );

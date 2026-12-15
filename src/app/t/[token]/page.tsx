@@ -1,6 +1,6 @@
 import { defaults, isOpen, type Settings, type Choices } from "@/lib/pricing";
 import Image from "next/image";
-import { accessFor } from "@/lib/access";
+import { accessFromEnrollment, enrollmentColumns, type Enrollment } from "@/lib/access";
 import { notFound } from "next/navigation";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
@@ -35,12 +35,13 @@ type PageProps = {
 export default async function TableMenuPage({ params }: PageProps) {
   const { token } = await params;
 
-  const [tables] = await db.execute<DiningTable[]>(
+  const [tables] = await db.execute<(DiningTable & Enrollment)[]>(
     ` SELECT t.restaurant_id, t.table_number, r.name AS restaurant_name,
-            d.address, d.phone, d.service_settings, t.managed,v.id visit
+            d.address, d.phone, d.service_settings, t.managed,v.id visit, ${enrollmentColumns}
      FROM dining_tables AS t
      JOIN restaurants AS r ON r.id = t.restaurant_id
      LEFT JOIN restaurant_details AS d ON d.restaurant_id = r.id
+     LEFT JOIN restaurant_access a ON a.restaurant_id = r.id
      LEFT JOIN dining_visits v ON v.active_table=t.id
      WHERE t.qr_token = ?
      LIMIT 1`,
@@ -53,12 +54,12 @@ export default async function TableMenuPage({ params }: PageProps) {
     notFound();
   }
 
-  const access = await accessFor(table.restaurant_id);
+  const access = accessFromEnrollment(table.activation ? table : undefined);
   if (!access.visible) {
     return <main className="menu-page"><h1>Menu unavailable</h1><p>Please ask restaurant staff.</p></main>;
   }
 
-  const [dishes] = await db.execute<MenuItem[]>(
+  const [dishes] = await db.query<MenuItem[]>(
     `SELECT id, name, category, description, price, image_url, diet, choices
      FROM menu_items
      WHERE restaurant_id = ? AND (is_available=TRUE OR available_after<=UTC_TIMESTAMP())

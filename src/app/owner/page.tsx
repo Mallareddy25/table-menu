@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { accessFor } from "@/lib/access";
 import SalesSummary from "./sales/SalesSummary";
 import { Suspense } from "react";
 import type { RowDataPacket } from "mysql2";
@@ -9,6 +8,7 @@ import { signOut } from "./actions";
 import styles from "./dashboard.module.css";
 
 interface DashboardCounts extends RowDataPacket {
+  news: string | null;
   available: number;
   sold_out: number;
   table_count: number;
@@ -22,11 +22,12 @@ interface SoldOutDish extends RowDataPacket {
 async function Dashboard() {
   const owner = await requireOwner();
   const restaurantId = owner.restaurant_id;
-  const access = await accessFor(restaurantId);
+  const access = owner.access;
 
   const [[counts], [soldOutDishes]] = await Promise.all([
-    db.execute<DashboardCounts[]>(
+    db.query<DashboardCounts[]>(
       `SELECT
+         (SELECT message FROM platform_news WHERE id=1) AS news,
          COUNT(CASE WHEN (is_available = 1 OR available_after<=UTC_TIMESTAMP()) THEN 1 END) AS available,
          COUNT(CASE WHEN is_available = 0 AND (available_after IS NULL OR available_after>UTC_TIMESTAMP()) THEN 1 END) AS sold_out,
          (SELECT COUNT(*) FROM dining_tables WHERE restaurant_id = ?) AS table_count
@@ -34,7 +35,7 @@ async function Dashboard() {
        WHERE restaurant_id = ?`,
       [restaurantId, restaurantId],
     ),
-    db.execute<SoldOutDish[]>(
+    db.query<SoldOutDish[]>(
       `SELECT id, name
        FROM menu_items
        WHERE restaurant_id = ? AND is_available = 0 AND (available_after IS NULL OR available_after>UTC_TIMESTAMP())
@@ -43,7 +44,7 @@ async function Dashboard() {
     ),
   ]);
 
-  const [[news]]=await db.query<RowDataPacket[]>("SELECT message FROM platform_news WHERE id=1");
+  const news = counts[0].news;
   const { available, sold_out, table_count } = counts[0];
 
   return (
@@ -52,7 +53,7 @@ async function Dashboard() {
         <p>Owner dashboard</p>
         <h1>{owner.restaurant_name}</h1>
       </header>
-      {news?.message && <aside className={styles.panel} style={{overflowWrap:"anywhere"}}>{news.message}</aside>}
+      {news && <aside className={styles.panel} style={{overflowWrap:"anywhere"}}>{news}</aside>}
 
       <SalesSummary restaurantId={restaurantId} />
 

@@ -7,7 +7,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { db } from "@/lib/db";
 import { requireEditor } from "@/lib/owner-session";
-import DishSubmit from "./DishSubmit";
+import DishSubmit, { SaveButton } from "./DishSubmit";
 import DishPhotoForm from "./DishPhotoForm";
 
 interface Dish extends RowDataPacket {
@@ -242,7 +242,7 @@ async function PriceEditor({ searchParams }: PageProps) {
   const { status } = await searchParams;
   const message = messages.get(status ?? "");
 
-  const [dishes] = await db.execute<Dish[]>(
+  const [dishes] = await db.query<Dish[]>(
     `SELECT id, name, category, description, price, diet, choices,
        (is_available OR COALESCE(available_after<=UTC_TIMESTAMP(),0)) is_available,
        IF(available_after>UTC_TIMESTAMP(),DATE_FORMAT(available_after+INTERVAL 330 MINUTE,'%Y-%m-%dT%H:%i'),NULL) restore, image_url
@@ -298,14 +298,14 @@ async function PriceEditor({ searchParams }: PageProps) {
                   <DishForm dish={dish} />
                 </details>
                 <form style={{ marginTop: 12 }}>
-                  <button
+                  <SaveButton
                     type="submit"
                     formAction={setAvailability.bind(null, dish.id, !dish.is_available)}
                     formNoValidate
                     style={{ ...buttonStyle, background: "#fffdf8", color: "#214c3e" }}
                   >
                     {dish.is_available ? "Mark as sold out" : "Sold out · Make available"}
-                  </button>
+                  </SaveButton>
                 </form>
 
                 <DishPhotoForm

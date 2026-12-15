@@ -5,14 +5,13 @@ import { revalidatePath } from "next/cache";
 import type { RowDataPacket } from "mysql2";
 import { requireService } from "@/lib/owner-session";
 import { db } from "@/lib/db";
-import { accessFor } from "@/lib/access";
 
 export async function tableAction(form:FormData) {
   const user=await requireService();
   const path=user.role==="owner"?"/owner/visits":"/staff/visits";
   const table=Number(form.get("table"));
   const intent=form.get("intent");
-  const access=await accessFor(user.restaurant_id);
+  const access=user.access;
   if (!Number.isSafeInteger(table) || table<=0 || user.role==="kitchen" || access.activation==="suspended") redirect(path+"?error=1");
   const c=await db.getConnection();
   let ok=false;

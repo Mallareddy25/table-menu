@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
-import { accessFor } from "@/lib/access";
 import { requireService } from "@/lib/owner-session";
 import { OrderRefresh } from "../../OrderRefresh";
 import { Alerts, PrintBill, Split } from "../BoardTools";
@@ -19,9 +18,10 @@ export async function Board({ searchParams, kitchen=false }: Filters & { kitchen
   const user=await requireService();
   const role=user.role;
   const cook=kitchen || role==="kitchen";
-  const suspended=(await accessFor(user.restaurant_id)).activation==="suspended";
+  const suspended=user.access.activation==="suspended";
   const {q="",status="",payment="",bill=""}=await searchParams;
-  const [rows]=await db.execute<RowDataPacket[]>(
+  const [[rows], [calls]] = await Promise.all([
+    db.query<RowDataPacket[]>(
     `SELECT CAST(o.id AS CHAR) id,t.table_number,o.status,o.payment_status,o.payment_method,
         o.total,o.instructions,o.visit_id,o.discount,o.tax,o.service_fee,
         UNIX_TIMESTAMP(o.created_at) created,i.dish_name,i.selection,i.quantity,i.line_total
@@ -29,9 +29,10 @@ export async function Board({ searchParams, kitchen=false }: Filters & { kitchen
      JOIN order_items i ON i.order_id=o.id WHERE o.restaurant_id=?
      ${cook || role==="waiter" ? "AND o.status NOT IN ('served','cancelled')" : ""}
      ORDER BY o.status IN ('served','cancelled'), o.created_at ${cook?"ASC":"DESC"},o.id DESC,i.id`,
-    [user.restaurant_id]);
-  const [calls]=cook ? [[]] : await db.execute<RowDataPacket[]>(
-    "SELECT id,table_number,waiter_called FROM dining_tables WHERE restaurant_id=? AND waiter_called IS NOT NULL",[user.restaurant_id]);
+    [user.restaurant_id]),
+    cook ? [Array<RowDataPacket>()] as const : db.query<RowDataPacket[]>(
+    "SELECT id,table_number,waiter_called FROM dining_tables WHERE restaurant_id=? AND waiter_called IS NOT NULL",[user.restaurant_id]),
+  ]);
   const grouped=new Map<string,RowDataPacket[]>();
   for(const row of rows) {
     if(!grouped.has(row.id)) grouped.set(row.id,[]);
