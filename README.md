@@ -14,3 +14,28 @@ See [launch checks](database/LAUNCH.md) and [backup and recovery](database/RECOV
 ## Hosting
 
 GitHub stores the source. Use a Node.js host with a persistent MySQL database on a private network. Set secrets through the host, build with `npm run build` and run `npm start`. Use HTTPS and set MENU_BASE_URL to the public origin before printing QR codes. Local database contents and generated QR images are excluded from Git. Keep PLATFORM_UPI_ID empty while platform payments are disabled.
+
+## Docker on your Mac
+
+With Docker Desktop running, use `bash docker/setup.sh` from the repository. The first run creates random passwords in .env.docker and initializes an independent MySQL volume with the schema and numbered migrations. Keep .env.docker private and preserve it with your encrypted backups. The app does not copy your Mac database or .env.local. Later starts reuse the volume. Apply future migrations individually after backing up. Never use down -v with data you need.
+
+1. Open http://localhost:3080/owner/register and use a test address such as owner@example.test. Find the code at http://localhost:8025. Mailpit keeps the test email on this Mac. Anyone with local access can read it. Only use dummy accounts.
+2. To designate your verified test owner as the Docker administrator, run the commands below from the project with Node dependencies installed. Use the address you registered. This replaces any previous Docker administrator and prompts for a separate password.
+
+```sh
+npm run admin:password -- --docker owner@example.test
+docker compose --env-file .env.docker -f compose.yaml -f docker/local.yaml up -d --wait
+```
+
+3. Open http://localhost:3080/admin/login and activate the restaurant. Complete your profile, add a dish and a table, then publish in Subscription. Open the QR link on this Mac. Local URLs and the test inbox are restricted to this computer.
+4. Stop with `docker compose --env-file .env.docker -f compose.yaml -f docker/local.yaml stop`. Start again with `bash docker/setup.sh`.
+
+### Separate cloud server
+
+Use a dedicated server with Docker Compose 2.24.4 or newer. Keep MySQL private. Point a DNS hostname at the server and allow inbound web traffic on TCP 80 and 443. On that server create a private .env.docker with independent random MYSQL_ROOT_PASSWORD and DB_PASSWORD values (generate each with openssl rand -hex 32), SITE_DOMAIN (hostname only) and SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD and SMTP_FROM. Use fresh SMTP credentials. Run the following from the checkout.
+
+```sh
+docker compose --env-file .env.docker -f compose.yaml -f docker/server.yaml up --build --wait
+```
+
+Caddy handles HTTPS. The server overlay excludes the local inbox. Register a verified owner, then run the Docker admin command above on the server and repeat the server compose command to load the credentials. Test HTTPS, email and backups before opening ordering. Use the backup guide with the Docker database as the source. A volume alone is not a backup. The server setup is separate from the Netlify deployment.

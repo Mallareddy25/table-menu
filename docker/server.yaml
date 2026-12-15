@@ -1,0 +1,14 @@
+services:
+  proxy:
+    environment:
+      SITE_ADDRESS: ${SITE_DOMAIN:?Set SITE_DOMAIN to your public DNS hostname}
+    ports: !override
+      - "80:80"
+      - "443:443"
+  app:
+    environment:
+      MENU_BASE_URL: https://${SITE_DOMAIN}
+      SMTP_FROM: ${SMTP_FROM:?Configure SMTP}
+      SMTP_HOST: ${SMTP_HOST:?Configure SMTP}
+      SMTP_USER: ${SMTP_USER:?Configure SMTP}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Configure SMTP}

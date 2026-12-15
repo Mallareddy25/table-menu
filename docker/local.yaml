@@ -1,0 +1,14 @@
+services:
+  inbox:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+  app:
+    environment:
+      LOCAL_TEST_MAIL: "true"
+      SMTP_HOST: inbox
+      SMTP_PORT: 1025
+      SMTP_FROM: menu@example.test
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""

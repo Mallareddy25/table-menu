@@ -12,7 +12,8 @@ export async function sendCode(email: string, purpose: Purpose) {
     return { ok: false, message: "Enter a valid email address." };
   }
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM } = process.env;
-  if (!SMTP_HOST || !SMTP_FROM || !SMTP_USER || !SMTP_PASSWORD) {
+  const testInbox = process.env.LOCAL_TEST_MAIL === "true" && SMTP_HOST === "inbox" && SMTP_PORT === "1025";
+  if (!SMTP_HOST || !SMTP_FROM || (!testInbox && (!SMTP_USER || !SMTP_PASSWORD))) {
     return { ok: false, message: "Email delivery is not configured. Contact the platform administrator." };
   }
   const code = randomInt(1_000_000).toString().padStart(6, "0");
@@ -35,7 +36,9 @@ export async function sendCode(email: string, purpose: Purpose) {
   );
   if (!Array.isArray(current) || !current.length) return sent;
   const port = Number(SMTP_PORT || 587);
-  const transport = nodemailer.createTransport({
+  const transport = testInbox
+    ? nodemailer.createTransport({ host: "inbox", port: 1025, ignoreTLS: true })
+    : nodemailer.createTransport({
     host: SMTP_HOST, port, secure: port === 465, requireTLS: true,
     auth: { user: SMTP_USER, pass: SMTP_PASSWORD },
   });
