@@ -51,3 +51,6 @@ next-env.d.ts
 *.key
 *.p12
 !.env.example
+
+# Local Netlify folder
+.netlify
