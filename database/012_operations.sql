@@ -31,7 +31,8 @@ ALTER TABLE menu_items ADD diet ENUM('unspecified','veg','non-veg') NOT NULL DEF
 ALTER TABLE orders ADD visit_id INT UNSIGNED NULL, ADD instructions VARCHAR(300) NULL,
   ADD discount DECIMAL(10,2) NOT NULL DEFAULT 0, ADD service_fee DECIMAL(10,2) NOT NULL DEFAULT 0,
   ADD tax DECIMAL(10,2) NOT NULL DEFAULT 0, ADD eta_minutes INT UNSIGNED NULL,
-  ADD feedback VARCHAR(600) NULL, ADD rating TINYINT UNSIGNED NULL,
+  ADD feedback VARCHAR(600) NULL, ADD rating TINYINT UNSIGNED NULL;
+ALTER TABLE orders
   ADD FOREIGN KEY (visit_id) REFERENCES dining_visits(id);
 ALTER TABLE order_items ADD selection VARCHAR(300) NULL;
 CREATE TABLE platform_news (

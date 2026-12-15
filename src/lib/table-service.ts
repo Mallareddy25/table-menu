@@ -1,5 +1,5 @@
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
-import { accessFor } from "@/lib/access";
+import { accessFor, checkoutLock } from "@/lib/access";
 import { defaults, isOpen, type Settings } from "@/lib/pricing";
 
 // Call with the dining table locked. Commit a failed PIN attempt before returning.
@@ -7,7 +7,7 @@ export async function checkTable(c:PoolConnection, table:RowDataPacket, pin:stri
   const access=await accessFor(table.restaurant_id,c);
   if (!access.ordering) return {error:"Ordering is paused. Please ask staff for help."};
   const [[row]]=await c.execute<RowDataPacket[]>(
-    "SELECT service_settings FROM restaurant_details WHERE restaurant_id=? FOR SHARE",[table.restaurant_id]);
+    `SELECT service_settings FROM restaurant_details WHERE restaurant_id=? ${checkoutLock}`,[table.restaurant_id]);
   const settings:Settings={...defaults,...row?.service_settings};
   if(!isOpen(settings,new Date())) return {error:"Ordering is closed right now."};
   let visitId:number|null=null;

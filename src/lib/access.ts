@@ -1,6 +1,9 @@
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { db } from "@/lib/db";
 
+// TiDB rejects FOR SHARE. Keep the rows locked through checkout on both engines.
+export const checkoutLock = process.env.DB_HOST?.endsWith(".tidbcloud.com") ? "FOR UPDATE" : "FOR SHARE";
+
 export const plans = { monthly: 499, yearly: 4990 } as const;
 
 interface Enrollment extends RowDataPacket {
@@ -25,7 +28,7 @@ export async function accessFor(id: number, transaction?: PoolConnection) {
        TIMESTAMPDIFF(SECOND,'1970-01-01',published_at) AS published,
        TIMESTAMPDIFF(SECOND,'1970-01-01',paid_until) AS paid,
        UNIX_TIMESTAMP() AS clock
-     FROM restaurant_access WHERE restaurant_id = ? ${transaction ? "FOR SHARE" : ""}`, [id],
+     FROM restaurant_access WHERE restaurant_id = ? ${transaction ? checkoutLock : ""}`, [id],
   );
   const row = rows[0];
   const activation = row?.activation ?? "active";

@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
-import { accessFor } from "@/lib/access";
+import { accessFor, checkoutLock } from "@/lib/access";
 import { checkTable } from "@/lib/table-service";
 import { bill, money, selection, type Choices } from "@/lib/pricing";
 import { db } from "@/lib/db";
@@ -133,7 +133,7 @@ export async function placeOrder(token: string, items: CartItem[], requestKey: s
        FROM menu_items
        WHERE restaurant_id = ?
          AND (is_available = TRUE OR available_after<=UTC_TIMESTAMP())
-         AND id IN (${placeholders}) FOR SHARE`,
+         AND id IN (${placeholders}) ${checkoutLock}`,
       [table.restaurant_id, ...cleanItems.map((item) => item.id)],
     );
 
